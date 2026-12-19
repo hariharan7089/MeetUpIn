@@ -1,43 +1,27 @@
 import { SignedIn, UserButton } from "@clerk/nextjs";
-import Image from "next/image";
 import Link from "next/link";
 
-import { links } from "@/config";
-
+import { Clock } from "./clock";
+import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 
 export const Navbar = () => {
   return (
-    <nav className="flex-between fixed z-50 w-full bg-dark-1 px-6 py-4 lg:px-10">
-      <Link href="/" className="flex items-center gap-1">
-        <Image
-          src="/icons/MeetupIn.png"
-          alt="MeetUpIn"
-          width={32}
-          height={32}
-          className="max-sm:size-10 mix-blend-difference rounded-lg mr-1"
-        />
+    <nav className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-white/60 bg-white/60 px-4 backdrop-blur-xl sm:px-6">
+      <div className="flex items-center gap-2">
+        <MobileNav />
 
-        <p className="text-[26px] font-extrabold text-white max-sm:hidden">
-          MeetUpIn
-        </p>
-      </Link>
+        <Link href="/" aria-label="MeetUpIn home">
+          <Logo size={34} />
+        </Link>
+      </div>
 
-      <div className="flex-between gap-5">
+      <div className="flex items-center gap-5">
+        <Clock className="hidden text-[15px] text-ink-muted md:inline" />
+
         <SignedIn>
           <UserButton />
         </SignedIn>
-
-        <Link
-          href={links.sourceCode}
-          target="_blank"
-          rel="noreferrer noopener"
-          title="Source Code"
-        >
-          <Image src="/icons/github.svg" alt="GitHub" height={80} width={80} />
-        </Link>
-
-        <MobileNav />
       </div>
     </nav>
   );

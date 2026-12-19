@@ -1,28 +1,36 @@
+import {
+  CalendarClock,
+  History,
+  Home,
+  PlaySquare,
+  UserRound,
+} from "lucide-react";
+
 export const SIDEBAR_LINKS = [
   {
     label: "Home",
     route: "/",
-    imgUrl: "/icons/home.svg",
+    icon: Home,
   },
   {
     label: "Upcoming",
     route: "/upcoming",
-    imgUrl: "/icons/upcoming.svg",
+    icon: CalendarClock,
   },
   {
     label: "Previous",
     route: "/previous",
-    imgUrl: "/icons/previous.svg",
+    icon: History,
   },
   {
     label: "Recordings",
     route: "/recordings",
-    imgUrl: "/icons/video.svg",
+    icon: PlaySquare,
   },
   {
     label: "Personal Room",
     route: "/personal-room",
-    imgUrl: "/icons/add-personal.svg",
+    icon: UserRound,
   },
 ] as const;
 

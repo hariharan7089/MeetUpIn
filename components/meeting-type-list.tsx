@@ -2,23 +2,41 @@
 
 import { useUser } from "@clerk/nextjs";
 import { type Call, useStreamVideoClient } from "@stream-io/video-react-sdk";
+import { CalendarPlus, Keyboard, Link2, Plus, Video } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ReactDatePicker from "react-datepicker";
 
 import { MeetingModal } from "@/components/modals/meeting-modal";
-import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 
-import { HomeCard } from "./home-card";
-import { Loader } from "./loader";
+/** Accepts a full invite link, a "/meeting/<id>" path or a bare meeting code. */
+export const getMeetingPath = (input: string) => {
+  const value = input.trim();
+  if (!value) return null;
 
-type MeetingState =
-  | "isScheduleMeeting"
-  | "isJoiningMeeting"
-  | "isInstantMeeting"
-  | undefined;
+  try {
+    const url = new URL(value);
+    const match = url.pathname.match(/\/meeting\/([^/?#]+)/);
+    return match ? `/meeting/${match[1]}${url.search}` : null;
+  } catch {
+    // not an absolute URL
+  }
+
+  const pathMatch = value.match(/meeting\/([^/?#\s]+)/);
+  if (pathMatch) return `/meeting/${pathMatch[1]}`;
+
+  if (/^[\w-]+$/.test(value)) return `/meeting/${value}`;
+
+  return null;
+};
 
 export const MeetingTypeList = () => {
   const router = useRouter();
@@ -26,56 +44,55 @@ export const MeetingTypeList = () => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [callDetails, setCallDetails] = useState<Call>();
-  const [meetingState, setMeetingState] = useState<MeetingState>(undefined);
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+  const [code, setCode] = useState("");
   const [values, setValues] = useState({
     dateTime: new Date(),
     description: "",
-    link: "",
   });
 
   const { user } = useUser();
   const streamClient = useStreamVideoClient();
 
-  const createMeeting = async () => {
-    if (!streamClient || !user || !user?.id) return;
+  const createMeeting = async (mode: "instant" | "scheduled") => {
+    if (!streamClient || !user?.id) return;
+
+    if (mode === "scheduled" && !values.dateTime) {
+      return toast({
+        title: "Please select a date and time.",
+        variant: "destructive",
+      });
+    }
 
     try {
       setIsLoading(true);
 
-      if (!values.dateTime) {
-        return toast({
-          title: "Please select a date and time.",
-          variant: "destructive",
-        });
-      }
-
       const id = crypto.randomUUID();
       const call = streamClient.call("default", id);
 
-      if (!call) throw new Error("Failed to create call.");
-
       const startsAt =
-        values.dateTime.toISOString() || new Date(Date.now()).toISOString();
-      const description = values.description || "Instant meeting";
+        mode === "instant"
+          ? new Date().toISOString()
+          : values.dateTime.toISOString();
+      const description =
+        mode === "instant"
+          ? "Instant meeting"
+          : values.description.trim() || "Scheduled meeting";
 
       await call.getOrCreate({
         data: {
           starts_at: startsAt,
-          custom: {
-            description,
-          },
+          custom: { description },
         },
       });
 
-      setCallDetails(call);
-
-      if (!values?.description) {
+      if (mode === "instant") {
         router.push(`/meeting/${call.id}`);
+        return;
       }
 
-      toast({
-        title: "Meeting created.",
-      });
+      setCallDetails(call);
+      toast({ title: "Meeting scheduled." });
     } catch (error) {
       console.error("CREATE_MEETING: ", error);
 
@@ -88,130 +105,144 @@ export const MeetingTypeList = () => {
     }
   };
 
-  if (!streamClient || !user || !user?.id) return <Loader />;
+  const joinMeeting = () => {
+    const path = getMeetingPath(code);
 
+    if (!path) {
+      return toast({
+        title: "Enter a valid meeting code or link.",
+        variant: "destructive",
+      });
+    }
+
+    router.push(path);
+  };
+
+  const closeSchedule = () => {
+    setIsScheduleOpen(false);
+    setCallDetails(undefined);
+    setValues({ dateTime: new Date(), description: "" });
+  };
+
+  const isReady = !!streamClient && !!user?.id;
   const meetingLink = `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${callDetails?.id}`;
 
   return (
-    <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-      <HomeCard
-        img="/icons/add-meeting.svg"
-        title="New Meeting"
-        description="Start an instant meeting"
-        handleClick={() => setMeetingState("isInstantMeeting")}
-        className="bg-orange-1"
-      />
+    <>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            className="btn-primary shrink-0 outline-none"
+            disabled={!isReady || isLoading}
+          >
+            <Video className="size-5" />
+            New meeting
+          </DropdownMenuTrigger>
 
-      <HomeCard
-        img="/icons/schedule.svg"
-        title="Schedule Meeting"
-        description="Plan your meeting"
-        handleClick={() => setMeetingState("isScheduleMeeting")}
-        className="bg-blue-1"
-      />
+          <DropdownMenuContent
+            align="start"
+            className="w-72 rounded-xl border-line bg-white p-0 py-2 text-ink shadow-raised"
+          >
+            <DropdownMenuItem
+              className="cursor-pointer gap-4 rounded-none px-4 py-3 text-[15px] focus:bg-surface-3"
+              onClick={() => createMeeting("instant")}
+            >
+              <Plus className="size-5 text-ink-muted" />
+              Start an instant meeting
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="cursor-pointer gap-4 rounded-none px-4 py-3 text-[15px] focus:bg-surface-3"
+              onClick={() => setIsScheduleOpen(true)}
+            >
+              <CalendarPlus className="size-5 text-ink-muted" />
+              Schedule for later
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-      <HomeCard
-        img="/icons/recordings.svg"
-        title="View Recordings"
-        description="Check out your recordings"
-        handleClick={() => router.push("/recordings")}
-        className="bg-purple-1"
-      />
+        <form
+          className="flex flex-1 items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            joinMeeting();
+          }}
+        >
+          <label className="relative flex-1 sm:max-w-[280px]">
+            <span className="sr-only">Enter a code or link</span>
+            <Keyboard className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-ink-muted" />
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Enter a code or link"
+              className="field h-11 pl-11"
+            />
+          </label>
 
-      <HomeCard
-        img="/icons/join-meeting.svg"
-        title="Join Meeting"
-        description="Via invitation link"
-        handleClick={() => setMeetingState("isJoiningMeeting")}
-        className="bg-yellow-1"
-      />
+          <button type="submit" className="btn-text" disabled={!code.trim()}>
+            Join
+          </button>
+        </form>
+      </div>
 
       {!callDetails ? (
         <MeetingModal
-          isOpen={meetingState === "isScheduleMeeting"}
-          onClose={() => setMeetingState(undefined)}
-          title="Create meeting"
-          handleClick={createMeeting}
+          isOpen={isScheduleOpen}
+          onClose={closeSchedule}
+          title="Schedule a meeting"
+          description="Pick a time and share the link with your guests."
+          buttonText="Schedule"
+          handleClick={() => createMeeting("scheduled")}
           isLoading={isLoading}
         >
-          <div className="flex flex-col gap-2.5">
-            <label className="text-normal text-base leading-[22px] text-sky-2">
-              Add a description
-              <Textarea
-                rows={6}
-                placeholder="Add a description..."
-                className="mt-2 resize-none border-none bg-dark-3"
-                onChange={(e) => {
-                  setValues({ ...values, description: e.target.value });
-                }}
-              />
-            </label>
-          </div>
+          <label className="flex flex-col gap-2 text-sm font-medium text-ink">
+            Title or description
+            <Textarea
+              rows={3}
+              placeholder="e.g. Weekly team sync"
+              className="resize-none rounded-lg border-line text-[15px] focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-0"
+              value={values.description}
+              onChange={(e) =>
+                setValues({ ...values, description: e.target.value })
+              }
+            />
+          </label>
 
-          <div className="flex w-full flex-col gap-2.5">
-            <label className="text-normal flex flex-col text-base leading-[22px] text-sky-2">
-              Select Date and Time
-              <ReactDatePicker
-                selected={values.dateTime}
-                onChange={(date) =>
-                  setValues({
-                    ...values,
-                    dateTime: date!,
-                  })
-                }
-                showTimeSelect
-                timeFormat="HH:mm"
-                timeIntervals={15}
-                timeCaption="time"
-                dateFormat="MMMM d, yyyy h:mm aa"
-                className="mt-2 w-full rounded bg-dark-3 p-2"
-              />
-            </label>
-          </div>
+          <label className="flex flex-col gap-2 text-sm font-medium text-ink">
+            Date and time
+            <ReactDatePicker
+              selected={values.dateTime}
+              onChange={(date) =>
+                date && setValues({ ...values, dateTime: date })
+              }
+              showTimeSelect
+              timeFormat="HH:mm"
+              timeIntervals={15}
+              timeCaption="Time"
+              minDate={new Date()}
+              dateFormat="MMMM d, yyyy h:mm aa"
+              className="field font-normal"
+            />
+          </label>
         </MeetingModal>
       ) : (
         <MeetingModal
-          isOpen={meetingState === "isScheduleMeeting"}
-          onClose={() => setMeetingState(undefined)}
-          title="Meeting created"
-          className="text-center"
+          isOpen={isScheduleOpen}
+          onClose={closeSchedule}
+          title="Your meeting is ready"
+          description="Share this link with the people you want to meet with. Save it so you can use it later, too."
           buttonText="Copy meeting link"
+          buttonIcon={<Link2 className="size-4" />}
           handleClick={() => {
             navigator.clipboard.writeText(meetingLink);
-
-            toast({ title: "Link copied." });
+            toast({ title: "Link copied to clipboard." });
           }}
-          image="/icons/checked.svg"
-          buttonIcon="/icons/copy.svg"
-          isLoading={isLoading}
-        />
+          success
+        >
+          <div className="truncate rounded-lg bg-surface-3 px-4 py-3 text-sm text-ink">
+            {meetingLink}
+          </div>
+        </MeetingModal>
       )}
-
-      <MeetingModal
-        isOpen={meetingState === "isInstantMeeting"}
-        onClose={() => setMeetingState(undefined)}
-        title="Start an instant meeting"
-        className="text-center"
-        buttonText="Start Meeting"
-        handleClick={createMeeting}
-        isLoading={isLoading}
-      />
-
-      <MeetingModal
-        isOpen={meetingState === "isJoiningMeeting"}
-        onClose={() => setMeetingState(undefined)}
-        title="Type the link here"
-        className="text-center"
-        buttonText="Join Meeting"
-        handleClick={() => router.push(values.link)}
-        isLoading={isLoading}
-      >
-        <Input
-          placeholder="Meeting link"
-          onChange={(e) => setValues({ ...values, link: e.target.value })}
-          className="border-none bg-dark-3"
-        />
-      </MeetingModal>
-    </section>
+    </>
   );
 };

@@ -1,7 +1,6 @@
-import Image from "next/image";
-import type { PropsWithChildren } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import type { PropsWithChildren, ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,57 +13,67 @@ type MeetingModalProps = {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
   className?: string;
   handleClick?: () => void;
   buttonText?: string;
-  image?: string;
-  buttonIcon?: string;
+  buttonIcon?: ReactNode;
   isLoading?: boolean;
+  success?: boolean;
 };
 
 export const MeetingModal = ({
   isOpen,
   onClose,
   title,
+  description,
   className,
   children,
   handleClick,
   buttonText,
-  image,
   buttonIcon,
   isLoading = false,
+  success = false,
 }: PropsWithChildren<MeetingModalProps>) => {
   return (
-    <Dialog open={isOpen || isLoading} onOpenChange={onClose}>
-      <DialogContent className="flex w-full max-w-[520px] flex-col gap-6 border-none bg-dark-1 px-6 py-9 text-white">
-        <div className="flex flex-col gap-6">
-          {image && (
-            <div className="flex justify-center">
-              <Image src={image} alt={title} width={72} height={72} />
-            </div>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isLoading) onClose();
+      }}
+    >
+      <DialogContent className="flex w-[calc(100%-2rem)] max-w-[480px] flex-col gap-6 rounded-3xl border-none bg-white p-6 text-ink shadow-raised sm:rounded-3xl sm:p-8">
+        <div className="flex flex-col gap-2">
+          {success && (
+            <CheckCircle2 className="mb-2 size-10 text-success" strokeWidth={1.75} />
           )}
 
-          <DialogTitle
-            className={cn("text-3xl font-bold leading-[42px]", className)}
-          >
+          <DialogTitle className={cn("text-2xl font-normal leading-8", className)}>
             {title}
           </DialogTitle>
 
-          <DialogDescription className="sr-only">{title}</DialogDescription>
+          <DialogDescription
+            className={cn("text-sm text-ink-muted", !description && "sr-only")}
+          >
+            {description || title}
+          </DialogDescription>
+        </div>
 
-          {children}
+        {children}
 
-          <Button
-            className="bg-blue-1"
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn-text" onClick={onClose} disabled={isLoading}>
+            {success ? "Done" : "Cancel"}
+          </button>
+          <button
+            type="button"
+            className="btn-primary h-10"
             onClick={handleClick}
             disabled={isLoading}
           >
-            {buttonIcon && (
-              <Image src={buttonIcon} alt={title} width={13} height={13} />
-            )}{" "}
-            &nbsp;
-            {buttonText || "Schedule Meeting"}
-          </Button>
+            {isLoading ? <Loader2 className="size-4 animate-spin" /> : buttonIcon}
+            {buttonText || "Continue"}
+          </button>
         </div>
       </DialogContent>
     </Dialog>

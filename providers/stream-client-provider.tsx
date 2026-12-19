@@ -9,6 +9,15 @@ import { Loader } from "@/components/loader";
 
 const apiKey = process.env.NEXT_PUBLIC_STREAM_API_KEY;
 
+type ClerkUser = NonNullable<ReturnType<typeof useUser>["user"]>;
+
+/** A human-friendly name: full name → username → email name → "Guest". */
+export const getDisplayName = (user: ClerkUser) =>
+  user.fullName?.trim() ||
+  user.username ||
+  user.primaryEmailAddress?.emailAddress.split("@")[0] ||
+  "Guest";
+
 export const StreamClientProvider = ({ children }: PropsWithChildren) => {
   const [videoClient, setVideoClient] = useState<StreamVideoClient>();
   const { user, isLoaded } = useUser();
@@ -20,15 +29,22 @@ export const StreamClientProvider = ({ children }: PropsWithChildren) => {
     const client = new StreamVideoClient({
       apiKey,
       user: {
-        id: user?.id,
-        name: user?.username || user?.id,
-        image: user?.imageUrl,
+        id: user.id,
+        name: getDisplayName(user),
+        image: user.imageUrl,
       },
       tokenProvider,
     });
 
     setVideoClient(client);
-  }, [user, isLoaded]);
+
+    return () => {
+      client.disconnectUser().catch(() => {});
+      setVideoClient(undefined);
+    };
+    // reconnect only when the signed-in account changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, isLoaded]);
 
   if (!videoClient) return <Loader />;
 

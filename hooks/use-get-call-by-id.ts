@@ -11,15 +11,19 @@ export const useGetCallById = (id: string | string[]) => {
     if (!streamClient) return;
 
     const loadCall = async () => {
-      const { calls } = await streamClient.queryCalls({
-        filter_conditions: {
-          id,
-        },
-      });
+      try {
+        const { calls } = await streamClient.queryCalls({
+          filter_conditions: {
+            id,
+          },
+        });
 
-      if (calls.length > 0) setCall(calls[0]);
-
-      setIsCallLoading(false);
+        if (calls.length > 0) setCall(calls[0]);
+      } catch (error) {
+        console.error("LOAD_CALL: ", error);
+      } finally {
+        setIsCallLoading(false);
+      }
     };
 
     loadCall();

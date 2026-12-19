@@ -1,21 +1,26 @@
 import type { PropsWithChildren } from "react";
 
+import { Copyright } from "@/components/copyright";
 import { Navbar } from "@/components/navbar";
 import { Sidebar } from "@/components/sidebar";
 
 const HomeLayout = ({ children }: PropsWithChildren) => {
   return (
-    <main>
+    <div className="app-surface min-h-screen">
       <Navbar />
 
       <div className="flex">
         <Sidebar />
 
-        <section className="flex min-h-screen flex-1 flex-col px-6 pb-6 pt-28 max-md:pb-14 sm:px-14">
-          <div className="w-full">{children}</div>
-        </section>
+        <main className="flex min-h-screen min-w-0 flex-1 flex-col px-5 pb-10 pt-24 sm:px-8 lg:px-12">
+          <div className="mx-auto w-full max-w-6xl animate-fade-up">{children}</div>
+
+          <footer className="mx-auto mt-auto w-full max-w-6xl pt-12">
+            <Copyright />
+          </footer>
+        </main>
       </div>
-    </main>
+    </div>
   );
 };
 

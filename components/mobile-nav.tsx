@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,76 +8,59 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { SIDEBAR_LINKS } from "@/constants";
 import { cn } from "@/lib/utils";
 
+import { Logo } from "./logo";
+import { isActiveRoute } from "./sidebar";
+
 export const MobileNav = () => {
   const pathname = usePathname();
 
   return (
-    <section className="w-full max-w-[264px]">
-      <Sheet>
-        <SheetTrigger asChild>
-          <Image
-            src="/icons/hamburger.svg"
-            alt="Open sidebar"
-            width={36}
-            height={36}
-            className="cursor-pointer sm:hidden"
-          />
-        </SheetTrigger>
+    <Sheet>
+      <SheetTrigger
+        className="flex size-10 items-center justify-center rounded-full text-ink-muted hover:bg-surface-3 sm:hidden"
+        aria-label="Open menu"
+      >
+        <Menu className="size-6" />
+      </SheetTrigger>
 
-        <SheetContent side="left" className="border-none bg-dark-1">
+      <SheetContent side="left" className="w-[280px] border-none bg-white p-0">
+        <SheetTitle className="sr-only">Navigation</SheetTitle>
+
+        <div className="flex h-16 items-center px-5">
           <SheetClose asChild>
-            <Link href="/" className="flex items-center gap-1">
-              <Image
-                src="/icons/logo.svg"
-                alt="Yoom logo"
-                width={32}
-                height={32}
-                className="max-sm:size-10"
-              />
-
-              <p className="text-[26px] font-extrabold text-white">Yoom</p>
+            <Link href="/">
+              <Logo size={32} />
             </Link>
           </SheetClose>
+        </div>
 
-          <div className="flex h-[calc(100vh_-_72px)] flex-col justify-between overflow-y-auto">
-            <section className="flex h-full flex-col gap-6 pt-16 text-white">
-              {SIDEBAR_LINKS.map((item) => {
-                const isActive =
-                  pathname === item.route ||
-                  pathname.startsWith(`${item.route}/`);
+        <nav className="flex flex-col gap-1 px-3 pt-2">
+          {SIDEBAR_LINKS.map(({ route, label, icon: Icon }) => {
+            const isActive = isActiveRoute(pathname, route);
 
-                return (
-                  <SheetClose key={item.route} asChild>
-                    <Link
-                      href={item.route}
-                      className={cn(
-                        "flex w-full max-w-60 items-center gap-4 rounded-lg p-4",
-                        {
-                          "bg-blue-1": isActive,
-                        }
-                      )}
-                    >
-                      <Image
-                        src={item.imgUrl}
-                        alt={item.label}
-                        width={20}
-                        height={20}
-                      />
-
-                      <p className="font-semibold">{item.label}</p>
-                    </Link>
-                  </SheetClose>
-                );
-              })}
-            </section>
-          </div>
-        </SheetContent>
-      </Sheet>
-    </section>
+            return (
+              <SheetClose key={route} asChild>
+                <Link
+                  href={route}
+                  className={cn(
+                    "flex h-12 items-center gap-4 rounded-full px-4 text-sm font-medium text-ink-muted hover:bg-surface-3",
+                    isActive && "bg-primary-soft text-primary"
+                  )}
+                >
+                  <Icon className="size-5" />
+                  {label}
+                </Link>
+              </SheetClose>
+            );
+          })}
+        </nav>
+      </SheetContent>
+    </Sheet>
   );
 };

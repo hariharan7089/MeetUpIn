@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const siteConfig: Metadata = {
   title: "MeetUpIn",
-  description: "Modern Next.js powered Video calling app",
+  description: "Free, secure video meetings for everyone.",
   keywords: [
     "reactjs",
     "nextjs",

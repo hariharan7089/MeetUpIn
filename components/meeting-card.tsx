@@ -1,29 +1,28 @@
 "use client";
 
+import { Copy, type LucideIcon, Play, Video } from "lucide-react";
 import Image from "next/image";
 
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { avatarImages } from "@/constants";
-import { cn } from "@/lib/utils";
 
 type MeetingCardProps = {
   title: string;
   date: string;
-  icon: string;
+  icon: LucideIcon;
   isPreviousMeeting?: boolean;
-  buttonIcon1?: string;
+  isRecording?: boolean;
   buttonText?: string;
   handleClick: () => void;
   link: string;
 };
 
 export const MeetingCard = ({
-  icon,
+  icon: Icon,
   title,
   date,
   isPreviousMeeting,
-  buttonIcon1,
+  isRecording,
   handleClick,
   link,
   buttonText,
@@ -31,61 +30,54 @@ export const MeetingCard = ({
   const { toast } = useToast();
 
   return (
-    <section className="flex min-h-[258px] w-full flex-col justify-between rounded-[14px] bg-dark-1 px-5 py-8 xl:max-w-[568px]">
-      <article className="flex flex-col gap-5">
-        <Image src={icon} alt="upcoming" width={28} height={28} />
-        <div className="flex justify-between">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-bold">{title}</h1>
-            <p className="text-base font-normal">{date}</p>
-          </div>
+    <article className="flex w-full flex-col justify-between gap-6 rounded-2xl border border-white/70 bg-white/80 p-5 shadow-[0_2px_12px_-4px_rgba(60,64,67,0.15)] backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-8px_rgba(26,115,232,0.25)]">
+      <div className="flex items-start gap-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+          <Icon className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <h3 className="truncate text-base font-medium text-ink">{title}</h3>
+          <p className="text-sm text-ink-muted">{date}</p>
         </div>
-      </article>
-      <article className={cn("relative flex justify-center", {})}>
-        <div className="relative flex w-full max-sm:hidden">
-          {avatarImages.map((img, index) => (
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex -space-x-2 max-sm:hidden">
+          {avatarImages.slice(0, 4).map((img) => (
             <Image
-              key={index}
+              key={img}
               src={img}
-              alt="attendees"
-              width={40}
-              height={40}
-              className={cn("rounded-full", { absolute: index > 0 })}
-              style={{ top: 0, left: index * 28 }}
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 rounded-full object-cover ring-2 ring-white"
             />
           ))}
-          <div className="flex-center absolute left-[136px] size-10 rounded-full border-[5px] border-dark-3 bg-dark-4">
+          <span className="flex size-8 items-center justify-center rounded-full bg-surface-3 text-xs font-medium text-ink-muted ring-2 ring-white">
             +5
-          </div>
+          </span>
         </div>
+
         {!isPreviousMeeting && (
           <div className="flex gap-2">
-            <Button onClick={handleClick} className="rounded bg-blue-1 px-6">
-              {buttonIcon1 && (
-                <Image src={buttonIcon1} alt="feature" width={20} height={20} />
-              )}
-              &nbsp; {buttonText}
-            </Button>
-            <Button
+            <button
+              type="button"
+              className="btn-text h-9 px-3"
               onClick={() => {
                 navigator.clipboard.writeText(link);
-                toast({
-                  title: "Link copied.",
-                });
+                toast({ title: "Link copied to clipboard." });
               }}
-              className="bg-dark-4 px-6"
             >
-              <Image
-                src="/icons/copy.svg"
-                alt="feature"
-                width={20}
-                height={20}
-              />
-              &nbsp; Copy Link
-            </Button>
+              <Copy className="size-4" />
+              Copy link
+            </button>
+            <button type="button" onClick={handleClick} className="btn-primary h-9 px-5">
+              {isRecording ? <Play className="size-4" /> : <Video className="size-4" />}
+              {buttonText}
+            </button>
           </div>
         )}
-      </article>
-    </section>
+      </div>
+    </article>
   );
 };

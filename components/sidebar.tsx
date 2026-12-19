@@ -1,47 +1,41 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { SIDEBAR_LINKS } from "@/constants";
 import { cn } from "@/lib/utils";
 
+export const isActiveRoute = (pathname: string, route: string) =>
+  route === "/"
+    ? pathname === "/"
+    : pathname === route || pathname.startsWith(`${route}/`);
+
 export const Sidebar = () => {
   const pathname = usePathname();
 
   return (
-    <section className="sticky left-0 top-0 flex h-screen w-fit flex-col justify-between bg-dark-1 p-6 pt-28 text-white max-sm:hidden lg:w-[264px]">
-      <div className="flex flex-1 flex-col gap-6">
-        {SIDEBAR_LINKS.map((item) => {
-          const isActive =
-            pathname === item.route || pathname.startsWith(`${item.route}/`);
+    <aside className="sticky left-0 top-0 flex h-screen w-[76px] shrink-0 flex-col bg-transparent pt-20 max-sm:hidden lg:w-[256px]">
+      <nav className="flex flex-col gap-1 px-3">
+        {SIDEBAR_LINKS.map(({ route, label, icon: Icon }) => {
+          const isActive = isActiveRoute(pathname, route);
 
           return (
             <Link
-              key={item.route}
-              href={item.route}
+              key={route}
+              href={route}
+              title={label}
               className={cn(
-                "flex items-center justify-start gap-4 rounded-lg p-4",
-                {
-                  "bg-blue-1": isActive,
-                }
+                "flex h-12 items-center gap-4 rounded-full px-4 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-3 max-lg:justify-center max-lg:px-0",
+                isActive && "bg-primary-soft text-primary hover:bg-primary-soft"
               )}
             >
-              <Image
-                src={item.imgUrl}
-                alt={item.label}
-                width={24}
-                height={24}
-              />
-
-              <p className="text-lg font-semibold max-lg:hidden">
-                {item.label}
-              </p>
+              <Icon className="size-5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+              <span className="max-lg:hidden">{label}</span>
             </Link>
           );
         })}
-      </div>
-    </section>
+      </nav>
+    </aside>
   );
 };

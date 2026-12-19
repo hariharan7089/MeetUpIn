@@ -8,14 +8,56 @@
   box-sizing: border-box;
 }
 
-/* ======== stream css overrides ======== */
+:root {
+  --primary: #1a73e8;
+  --ink: #202124;
+  --ink-muted: #5f6368;
+  --line: #dadce0;
+}
+
+html,
+body {
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ======== stream (in-call) overrides ======== */
+.str-video {
+  --str-video__primary-color: #8ab4f8;
+  --str-video__background-color0: #202124;
+  --str-video__base-color6: #3c4043;
+}
+
 .str-video__call-stats {
   max-width: 500px;
   position: relative;
 }
 
 .str-video__speaker-layout__wrapper {
-  max-height: 700px;
+  max-height: 100%;
+  min-height: 0;
+}
+
+/* spotlight tile fills the stage instead of forcing 16:9 (which overflowed
+   the stage on wide screens and hid the name label at the bottom) */
+.call-surface .str-video__speaker-layout {
+  min-height: 0;
+}
+
+.call-surface .str-video__speaker-layout__spotlight {
+  min-height: 0;
+}
+
+.call-surface .str-video__speaker-layout__spotlight .str-video__participant-view {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.call-surface .str-video__participant-view .str-video__participant-details {
+  z-index: 2;
+  max-width: calc(100% - 16px);
 }
 
 .str-video__participant-details {
@@ -31,55 +73,118 @@
 }
 
 .str-video__participant-list {
-  background-color: #1c1f2e;
-  padding: 10px;
-  border-radius: 10px;
-  color: white;
+  background-color: rgba(45, 46, 49, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e8eaed;
+  padding: 16px;
+  border-radius: 20px;
   height: 100%;
 }
 
-.str-video__call-controls__button {
-  height: 40px;
+/* app surface: soft colour mesh behind light pages */
+.app-surface {
+  background:
+    radial-gradient(800px 420px at 0% 0%, rgba(26, 115, 232, 0.08), transparent 65%),
+    radial-gradient(700px 420px at 100% 10%, rgba(18, 164, 160, 0.07), transparent 65%),
+    radial-gradient(600px 400px at 60% 110%, rgba(161, 66, 244, 0.05), transparent 65%),
+    #fbfcfe;
 }
 
-.glassmorphism {
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+.text-gradient {
+  background: linear-gradient(90deg, #1a73e8 0%, #12a4a0 55%, #7b61ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-.glassmorphism2 {
-  background: rgba(18, 17, 17, 0.25);
+
+/* in-call surface: deep gradient instead of flat grey */
+.call-surface {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(26, 115, 232, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, rgba(18, 164, 160, 0.14), transparent 60%),
+    #17181b;
+}
+
+/* video tiles */
+.call-surface .str-video__participant-view {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #2d2e31;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.call-surface .str-video__participant-view--speaking {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #8ab4f8,
+    0 0 24px rgba(138, 180, 248, 0.35);
+}
+
+.call-surface .str-video__participant-details {
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 4px 10px;
+  margin: 8px;
 }
 
-/* ==== clerk class override ===== */
-
-.cl-userButtonPopoverActionButtonIcon {
-  color: white;
+.call-surface .str-video__video-placeholder {
+  background: linear-gradient(135deg, #2d2e31, #3c4043);
 }
 
-.cl-logoBox {
-  height: 40px;
-}
-.cl-dividerLine {
-  background: #252a41;
-  height: 2px;
-}
-
-.cl-socialButtonsIconButton {
-  border: 3px solid #565761;
-}
-
-.cl-internal-wkkub3 {
-  color: white;
-}
-.cl-userButtonPopoverActionButton {
-  color: white;
+/* lobby preview fills its container */
+.meet-preview .str-video__video-preview-container {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #202124;
 }
 
+.meet-preview .str-video__video-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==== clerk overrides ===== */
 .cl-providerIcon__github {
-  filter: invert(1);
+  filter: none;
+}
+
+/* ==== react-datepicker (light) ===== */
+.react-datepicker-wrapper {
+  width: 100%;
+}
+
+.react-datepicker {
+  font-family: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(60, 64, 67, 0.2);
+}
+
+.react-datepicker__header {
+  background: #f8f9fa;
+  border-bottom: 1px solid var(--line);
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__time-container
+  .react-datepicker__time
+  .react-datepicker__time-box
+  ul.react-datepicker__time-list
+  li.react-datepicker__time-list-item--selected {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-radius: 9999px;
 }
 
 /* =============================== */
@@ -94,23 +199,44 @@
   }
 }
 
-/* animation */
+@layer components {
+  .btn-primary {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1A73E8] to-[#3B82F6] px-6 text-sm font-medium text-white shadow-[0_6px_20px_-6px_rgba(26,115,232,0.6)] transition-all hover:-translate-y-px hover:shadow-[0_10px_24px_-6px_rgba(26,115,232,0.7)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
 
+  .btn-outline {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-6 text-sm font-medium text-primary transition-colors hover:border-primary/40 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-text {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-soft disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .field {
+    @apply h-12 w-full rounded-lg border border-line bg-white px-4 text-sm text-ink outline-none transition placeholder:text-ink-subtle focus:border-primary focus:ring-1 focus:ring-primary;
+  }
+
+  .call-btn {
+    @apply flex size-12 items-center justify-center rounded-full bg-call-control text-white transition-colors hover:bg-call-hover;
+  }
+}
+
+/* participants panel slide-in */
 .show-block {
   width: 100%;
-  max-width: 350px;
+  max-width: 360px;
   display: block;
-  animation: show 0.7s forwards linear;
+  animation: show 0.25s forwards ease-out;
 }
 
 @keyframes show {
   0% {
-    animation-timing-function: ease-in;
-    width: 0%;
+    opacity: 0;
+    transform: translateX(24px);
   }
 
   100% {
-    animation-timing-function: ease-in;
-    width: 100%;
+    opacity: 1;
+    transform: translateX(0);
   }
 }
