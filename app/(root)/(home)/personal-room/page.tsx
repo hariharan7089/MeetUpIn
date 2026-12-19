@@ -10,6 +10,7 @@ import { Loader } from "@/components/loader";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/ui/use-toast";
 import { useGetCallById } from "@/hooks/use-get-call-by-id";
+import { getMeetingLink } from "@/lib/utils";
 import { getDisplayName } from "@/providers/stream-client-provider";
 
 const PersonalRoomPage = () => {
@@ -25,7 +26,7 @@ const PersonalRoomPage = () => {
   if (!isLoaded || !user?.id) return <Loader className="h-[60vh]" />;
 
   const displayName = getDisplayName(user);
-  const meetingLink = `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${meetingId}?personal=true`;
+  const meetingLink = getMeetingLink(meetingId!, true);
 
   const copy = (value: string, label: string) => {
     navigator.clipboard.writeText(value);

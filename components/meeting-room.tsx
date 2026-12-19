@@ -4,7 +4,6 @@ import {
   CallParticipantsList,
   CallingState,
   PaginatedGridLayout,
-  SpeakerLayout,
   useCall,
   useCallStateHooks,
 } from "@stream-io/video-react-sdk";
@@ -13,20 +12,21 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { useToast } from "@/components/ui/use-toast";
-import { cn } from "@/lib/utils";
+import { cn, getMeetingLink } from "@/lib/utils";
 
 import { type CallLayoutType, CallControlsBar, DockButton } from "./call-controls";
 import { useNow } from "./clock";
 import { Loader } from "./loader";
+import { SpotlightLayout } from "./spotlight-layout";
 
 const CallLayout = ({ layout }: { layout: CallLayoutType }) => {
   switch (layout) {
     case "grid":
       return <PaginatedGridLayout />;
     case "speaker-right":
-      return <SpeakerLayout participantsBarPosition="left" />;
+      return <SpotlightLayout sidebar="left" />;
     default:
-      return <SpeakerLayout participantsBarPosition="right" />;
+      return <SpotlightLayout sidebar="right" />;
   }
 };
 
@@ -50,12 +50,12 @@ export const MeetingRoom = () => {
   if (callingState !== CallingState.JOINED) return <Loader dark />;
 
   const title = (custom?.description as string | undefined) || "Meeting";
-  const inviteLink = `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${call?.id}${isPersonalRoom ? "?personal=true" : ""}`;
+  const inviteLink = getMeetingLink(call?.id ?? "", isPersonalRoom);
 
   return (
-    <div className="call-surface relative flex h-screen w-full flex-col overflow-hidden text-white">
+    <div className="call-surface relative flex h-[100dvh] w-full flex-col overflow-hidden text-white">
       {/* top bar */}
-      <div className="flex h-14 shrink-0 items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 px-4 pr-16 sm:h-14 sm:px-6 lg:pr-6">
         <div className="flex min-w-0 items-center gap-3">
           <span className="truncate text-[15px] font-medium text-white/95">{title}</span>
           {isRecording && (
@@ -73,7 +73,7 @@ export const MeetingRoom = () => {
       </div>
 
       {/* stage */}
-      <div className="flex min-h-0 flex-1 gap-3 px-3 sm:px-4">
+      <div className="flex min-h-0 flex-1 gap-3 px-2 sm:px-4">
         <div className="flex min-w-0 flex-1 items-center justify-center">
           <div className="flex size-full min-h-0 max-w-[1400px] flex-col justify-center">
             <CallLayout layout={layout} />
@@ -82,7 +82,7 @@ export const MeetingRoom = () => {
 
         <div
           className={cn("hidden h-full pb-1", {
-            "show-block max-md:fixed max-md:inset-x-3 max-md:bottom-24 max-md:top-3 max-md:z-40 max-md:max-w-none":
+            "show-block max-md:fixed max-md:inset-x-2 max-md:bottom-20 max-md:top-14 max-md:z-40 max-md:max-w-none":
               showParticipants,
           })}
         >
@@ -91,10 +91,10 @@ export const MeetingRoom = () => {
       </div>
 
       {/* dock */}
-      <div className="flex h-24 shrink-0 items-center justify-between gap-3 px-3 sm:px-6">
+      <div className="flex h-20 shrink-0 items-center justify-between gap-3 px-2 pb-[env(safe-area-inset-bottom)] sm:h-24 sm:px-6">
         <div className="hidden flex-1 lg:block" />
 
-        <div className="mx-auto flex items-center rounded-full border border-white/10 bg-white/[0.06] p-2 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-full items-center rounded-full border border-white/10 bg-white/[0.06] p-1.5 sm:p-2 shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl">
           <CallControlsBar
             layout={layout}
             onLayoutChange={setLayout}
@@ -131,7 +131,7 @@ export const MeetingRoom = () => {
       {/* participants toggle on small screens */}
       <DockButton
         label="Show everyone"
-        className="absolute right-3 top-2 bg-transparent lg:hidden"
+        className="absolute right-2 top-0.5 bg-transparent sm:top-1 lg:hidden"
         onClick={() => setShowParticipants((prev) => !prev)}
       >
         <Users className="size-5" />

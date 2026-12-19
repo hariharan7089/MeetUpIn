@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
+import { getMeetingLink } from "@/lib/utils";
 
 /** Accepts a full invite link, a "/meeting/<id>" path or a bare meeting code. */
 export const getMeetingPath = (input: string) => {
@@ -125,7 +126,7 @@ export const MeetingTypeList = () => {
   };
 
   const isReady = !!streamClient && !!user?.id;
-  const meetingLink = `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${callDetails?.id}`;
+  const meetingLink = getMeetingLink(callDetails?.id ?? "");
 
   return (
     <>

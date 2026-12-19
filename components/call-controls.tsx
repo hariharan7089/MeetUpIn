@@ -18,6 +18,7 @@ import {
   MoreVertical,
   PhoneOff,
   Smile,
+  SwitchCamera,
   Video,
   VideoOff,
 } from "lucide-react";
@@ -68,7 +69,7 @@ export const DockButton = ({ tone = "default", label, className, children, ...pr
     title={label}
     aria-label={label}
     className={cn(
-      "relative flex size-12 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:opacity-40",
+      "relative flex size-11 shrink-0 items-center justify-center rounded-full transition-all sm:size-12 duration-200 active:scale-95 disabled:opacity-40",
       tone === "default" && "bg-white/10 text-white hover:bg-white/20",
       tone === "off" && "bg-[#EA4335] text-white hover:bg-[#D33B2F]",
       tone === "active" && "bg-[#A8C7FA] text-[#062E6F] hover:bg-[#BFD5FB]",
@@ -93,7 +94,7 @@ const DeviceMenu = ({
 }) => (
   <DropdownMenu>
     <DropdownMenuTrigger
-      className="-ml-1 flex h-12 w-7 items-center justify-center rounded-r-full text-white/80 outline-none hover:text-white"
+      className="-ml-1 flex h-12 w-7 items-center justify-center rounded-r-full text-white/80 outline-none hover:text-white max-sm:hidden"
       aria-label={`Choose ${label.toLowerCase()}`}
     >
       <ChevronUp className="size-4" />
@@ -117,7 +118,7 @@ const DeviceMenu = ({
 );
 
 const Group = ({ children, off }: { children: ReactNode; off?: boolean }) => (
-  <div className={cn("flex items-center rounded-full pr-1 transition-colors", off ? "bg-[#EA4335]/15" : "bg-white/5")}>
+  <div className={cn("flex items-center rounded-full transition-colors sm:pr-1", off ? "sm:bg-[#EA4335]/15" : "sm:bg-white/5")}>
     {children}
   </div>
 );
@@ -156,6 +157,8 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
   const isMicOff = mic.optimisticIsMute;
   const isCamOff = cam.optimisticIsMute;
   const isSharing = !screen.optimisticIsMute;
+  // phones (iOS / Android browsers) can't share their screen
+  const canPresentHere = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
 
   const run = async (action: () => Promise<unknown>, failMessage: string) => {
     try {
@@ -185,7 +188,7 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
   };
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
+    <div className="flex items-center gap-1.5 sm:gap-3">
       <Group off={isMicOff}>
         <DockButton
           tone={isMicOff ? "off" : "default"}
@@ -237,7 +240,7 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {canShare && (
+      {canShare && canPresentHere && (
         <DockButton
           tone={isSharing ? "active" : "default"}
           label={isSharing ? "Stop presenting" : "Present now"}
@@ -290,7 +293,7 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
           >
             <Copy className="size-4" /> Copy meeting link
           </DropdownMenuItem>
-          {canShare && (
+          {canShare && canPresentHere && (
             <DropdownMenuItem
               className={cn(menuItemClass, "sm:hidden")}
               onClick={() => run(() => call.screenShare.toggle(), "Couldn't share your screen")}
@@ -298,6 +301,30 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
               <MonitorUp className="size-4" /> {isSharing ? "Stop presenting" : "Present now"}
             </DropdownMenuItem>
           )}
+          {cam.devices.length > 1 && (
+            <DropdownMenuItem
+              className={cn(menuItemClass, "sm:hidden")}
+              onClick={() => run(() => call.camera.flip(), "Couldn't switch camera")}
+            >
+              <SwitchCamera className="size-4" /> Switch camera
+            </DropdownMenuItem>
+          )}
+
+          {/* reactions live here on phones (no room in the dock) */}
+          <div className="sm:hidden">
+            <DropdownMenuSeparator className="my-1.5 bg-white/10" />
+            <div className="flex justify-between px-1 py-1">
+              {defaultReactions.map((reaction) => (
+                <DropdownMenuItem
+                  key={reaction.emoji_code}
+                  className="flex size-9 cursor-pointer items-center justify-center rounded-full p-0 text-xl focus:bg-white/10"
+                  onClick={() => call.sendReaction(reaction).catch(() => {})}
+                >
+                  {EMOJI[reaction.emoji_code ?? ""] ?? "👍"}
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -307,7 +334,7 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
             <button
               type="button"
               title="Leave call"
-              className="flex h-12 items-center gap-1.5 rounded-full bg-[#EA4335] px-5 text-white transition-colors hover:bg-[#D33B2F] active:scale-95"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-[#EA4335] px-4 sm:h-12 sm:px-5 text-white transition-colors hover:bg-[#D33B2F] active:scale-95"
             >
               <PhoneOff className="size-5" />
               <ChevronUp className="size-4 opacity-80" />
@@ -327,7 +354,7 @@ export const CallControlsBar = ({ layout, onLayoutChange, inviteLink, isPersonal
           type="button"
           title="Leave call"
           onClick={leave}
-          className="flex h-12 items-center rounded-full bg-[#EA4335] px-6 text-white transition-colors hover:bg-[#D33B2F] active:scale-95"
+          className="flex h-11 items-center rounded-full bg-[#EA4335] px-5 sm:h-12 sm:px-6 text-white transition-colors hover:bg-[#D33B2F] active:scale-95"
         >
           <PhoneOff className="size-5" />
         </button>

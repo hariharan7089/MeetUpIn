@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { useToast } from "@/components/ui/use-toast";
 import { useGetCalls } from "@/hooks/use-get-calls";
+import { getMeetingLink } from "@/lib/utils";
 
 import { MeetingCard } from "./meeting-card";
 
@@ -126,7 +127,7 @@ export const CallList = ({ type }: CallListType) => {
             link={
               isRecording
                 ? rec.url
-                : `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${c.id}`
+                : getMeetingLink(c.id)
             }
           />
         );
